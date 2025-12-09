@@ -1,0 +1,244 @@
+/* --- RESTORED BRIGHT GREEN THEME & SIZING --- */
+    :root{
+      /* Based on the image: Dark Green Backgrounds, Bright Green Accent */
+      --bg:#1a311c;                /* Deep, Dark Green Background */
+      --surface:#2b4a2e;           /* Panel background */
+      --text:#e0ffe0;              /* Light Text */
+      --border:#4c7d50;            /* Border for Inputs (Muted Green) */
+      --primary:#1a311c;           /* Left panel BG (same as BG for uniform look) */
+      --primary-contrast:#e0ffe0;  /* Text contrast on primary */
+      --accent:#00ff00;            /* BRIGHT GREEN ACCENT */
+      --accent-contrast:#000000;   /* Text on bright green */
+
+      --slide-duration:480ms;
+      --slide-ease:cubic-bezier(.22,1,.36,1);
+      --nudge:48px;                /* Increased nudge for visual emphasis */
+      --form-max-width:380px;      /* Tighter form width */
+      --highlight-border: 2px solid var(--accent); /* Used for key borders */
+      --subtle-border: 1px solid var(--border);
+    }
+    body.dark-mode{
+      /* Use the main variables, as the theme is inherently dark */
+      --bg:#1a311c;
+      --surface:#2b4a2e;
+      --text:#e0ffe0;
+      --border:#4c7d50;
+      --primary:#1a311c;
+      --primary-contrast:#e0ffe0;
+      --accent:#00ff00;
+      --accent-contrast:#000000;
+    }
+    /* Simple fallback light mode for toggle, if needed */
+    body.light-mode{
+      --bg:#e6f2e6;
+      --surface:#ffffff;
+      --text:#1e1e1e;
+      --border:#c9d7c9;
+      --primary:#2e8b57;
+      --primary-contrast:#ffffff;
+      --accent:#2e8b57;
+      --accent-contrast:#ffffff;
+    }
+
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      transition:background .25s, color .25s;
+    }
+
+    .header{
+      max-width:1080px;
+      margin:16px auto;
+      padding:0 16px;
+      display:flex;
+      justify-content:flex-end;
+    }
+    .mode-toggle{
+      padding:8px 12px;
+      border-radius:6px;
+      border:var(--subtle-border);
+      background:var(--surface);
+      color:var(--text);
+      cursor:pointer;
+      font-weight:600;
+    }
+
+    /* Layout */
+    .container{
+      display:flex;
+      max-width:900px;
+      margin:40px auto;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow:0 0 30px rgba(0,255,0,.2); /* Bright glow shadow */
+      min-height:680px;
+      align-items:stretch;
+      background:var(--surface);
+      position:relative;
+      isolation:isolate;
+      border:var(--highlight-border); /* Bright accent border */
+    }
+
+    /* Left panel (stays left) */
+    .toggle-section{
+      flex:1;
+      background:var(--primary);
+      color:var(--primary-contrast);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+    }
+
+    /* animate only inner content */
+    .toggle-inner{
+      max-width:var(--form-max-width);
+      text-align:center;
+      transform:translateX(0);
+      transition:transform var(--slide-duration) var(--slide-ease);
+      padding:24px;
+      border: var(--highlight-border); /* Highlight border on the left panel */
+      border-radius:8px;
+    }
+    /* when signup active, nudge inner content to the right */
+    .container.signup-active .toggle-inner{
+      transform:translateX(var(--nudge));
+    }
+
+    .toggle-inner h2{ margin:0 0 8px; font-size:1.8rem; font-weight:700;}
+    .toggle-inner p{ margin:0 0 24px; color:rgba(255,255,255,.9); font-size:1.1rem; }
+
+    .toggle-inner button{
+      padding:12px 24px;
+      background:var(--accent); /* Restored bright accent */
+      color:var(--accent-contrast);
+      border:none;
+      border-radius:25px;
+      cursor:pointer;
+      font-weight:700;
+      transition:opacity .2s;
+    }
+    .toggle-inner button:hover{
+      opacity: 0.9;
+    }
+
+    /* Right side: forms wrapper */
+    .form-wrapper{
+      flex:1;
+      display:grid;
+      place-items:center;
+      padding:32px;
+      position:relative;
+      overflow:hidden;
+      background:var(--surface);
+    }
+
+    .form-section{
+      width:100%;
+      max-width:var(--form-max-width);
+      background:transparent;
+      box-sizing:border-box;
+      padding:24px; /* Added padding for panel look */
+      border: var(--highlight-border); /* Highlight border around forms */
+      border-radius:8px;
+    }
+    
+    /* === MODIFICATION: REMOVE BORDER FROM SIGN UP FORM === */
+    #signupForm{
+      border: none !important; 
+      /* We use !important to override the border set on .form-section 
+         which is necessary because the animation positioning also uses #signupForm */
+    }
+    
+    .form-section h2{ margin:0 0 24px; font-size:1.6rem; text-align:center; color:var(--accent); }
+    .form-section label{ display:block; margin-top:16px; font-size:.9rem; color:var(--text); }
+    .form-section input, .form-section select{
+      margin-top:6px;
+      padding:12px;
+      width:100%;
+      border:var(--subtle-border);
+      border-radius:6px;
+      background:var(--surface);
+      color:var(--text);
+      font-size:1rem;
+      transition:border-color .2s;
+    }
+    .form-section input:focus, .form-section select:focus{
+      border-color:var(--accent);
+      outline:none;
+    }
+    .form-section button{
+      margin-top:30px;
+      padding:14px;
+      width:100%;
+      border:none;
+      border-radius:25px;
+      font-weight:800;
+      cursor:pointer;
+      background:var(--accent); /* Restored bright accent */
+      color:var(--accent-contrast);
+      font-size:1.1rem;
+      box-shadow:0 4px 10px rgba(0, 255, 0, 0.3); /* Subtle accent shadow */
+    }
+    .form-footer{ margin-top:16px; display:flex; justify-content:center; gap:8px; align-items:center; font-size:.9rem;}
+    .linklike{ background:none; border:none; color:var(--accent); text-decoration:none; cursor:pointer; padding:0; font:inherit; font-weight:700; transition:text-decoration .2s; }
+    .linklike:hover{ text-decoration:underline; }
+
+    .hidden{ display:none; }
+
+    /* Animation Positioning - Absolute to stack forms */
+    #signupForm, #loginForm{
+      position:absolute;
+      z-index:2;
+      top:50%;
+      left:50%;
+      transform:translate(-50%, -50%); 
+      transition:
+        transform var(--slide-duration) var(--slide-ease),
+        opacity var(--slide-duration) var(--slide-ease);
+      padding:32px;
+      pointer-events:none;
+      opacity:0;
+      max-width:var(--form-max-width);
+      width:100%;
+    }
+    #loginForm{
+      opacity:1;
+      pointer-events:auto;
+    }
+
+    /* Sign up Animation */
+    #signupForm{
+      transform:translate(calc(-50% - 40px), -50%); /* Start slightly left */
+    }
+    .container.signup-active #signupForm{
+      transform:translate(calc(-50% + var(--nudge)), -50%); /* Moves right into place */
+      opacity:1;
+      pointer-events:auto;
+    }
+
+    /* Sign in Animation */
+    .container.signup-active #loginForm{
+      transform:translate(calc(-50% + var(--nudge)), -50%); /* Slides right and out */
+      opacity:0;
+      pointer-events:none;
+    }
+
+    /* Small screens: stack and simplify animation */
+    @media (max-width:820px){
+      .container{ flex-direction:column; min-height:0; }
+      .toggle-section, .form-wrapper{ padding:24px; }
+      .toggle-inner{ transform:none !important; }
+      /* Adjust absolute forms for relative layout on small screens */
+      #signupForm, #loginForm{ position:relative; transform:none !important; padding:24px; top:auto; left:auto; margin-top:16px; opacity:0; }
+      /* Since the border was removed from #signupForm above, we need to manually remove it here for small screens too */
+      #signupForm{ border: none !important; } 
+      #loginForm{ margin-top:0; opacity:1; } 
+      
+      .container.signup-active #signupForm{ opacity:1; }
+      .container.signup-active #loginForm{ opacity:0; }
+    }

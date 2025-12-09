@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Animated Login / Sign Up</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dark-mode">
+  <div class="header">
+    <button class="mode-toggle" aria-pressed="true" onclick="toggleDarkMode(this)">Toggle Theme</button>
+  </div>
+
+  <div class="container" id="container">
+    <div class="toggle-section">
+      <div class="toggle-inner" id="toggleInner">
+        <h2 id="toggleTitle">Welcome Back!</h2>
+        <p id="toggleText">Log in with your personal info</p>
+        <button id="toggleBtn" type="button" onclick="toggleForm()">Sign Up</button>
+      </div>
+    </div>
+
+    <div class="form-wrapper">
+      <form id="loginForm" class="form-section" onsubmit="handleLogin(event)">
+        <h2>Sign In</h2>
+        <label for="login-username">Username</label>
+        <input id="login-username" name="username" type="text" autocomplete="username" required />
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        <button type="submit">Login</button>
+
+        <div class="form-footer">
+          <span>Don't have an account?</span>
+          <button type="button" class="linklike" onclick="toggleForm()">Sign Up</button>
+        </div>
+      </form>
+
+      <form id="signupForm" class="form-section hidden" onsubmit="handleSignup(event)">
+        <h2>Sign Up</h2>
+        <label for="regno">Registration Number</label>
+        <input id="regno" name="regno" type="text" pattern="[A-Za-z0-9-]{6,}" required />
+        <label for="fullname">Full Name</label>
+        <input id="fullname" name="fullname" type="text" autocomplete="name" required />
+        <label for="course">Course</label>
+        <select id="course" name="course" required>
+          <option value="">Select your course</option>
+          <option>Computer Science</option>
+          <option>Information Technology</option>
+          <option>Business</option>
+        </select>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+        <label for="new-password">Password</label>
+        <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+        <button type="submit">Register</button>
+
+        <div class="form-footer">
+          <span>Already have an account?</span>
+          <button type="button" class="linklike" onclick="toggleForm()">Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="login.js"></script>
+</html>
