@@ -1,255 +1,3 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>DKUT Voting System — Admin + Voter (Password Protected)</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#f3f7f3;
-    --card:#fff;
-    --muted:#6b6f6b;
-    --accent:#2e8b57;
-    --accent-2:#1f6041;
-    --text:#0f1720;
-    --radius:12px;
-    --shadow:0 6px 20px rgba(16,24,16,0.08);
-  }
-  body.dark{
-    --bg:#0b0f0b;
-    --card:#0f1410;
-    --muted:#9aa29a;
-    --accent:#00c27a;
-    --accent-2:#0f6b4a;
-    --text:#e6efe6;
-    --shadow:0 8px 30px rgba(0,0,0,0.6);
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;
-    background:linear-gradient(180deg,var(--bg), #eaf3ea);
-    color:var(--text);-webkit-font-smoothing:antialiased;
-  }
-  .app{max-width:1200px;margin:28px auto;padding:18px;display:grid;grid-template-columns:1fr 360px;gap:18px}
-  @media(max-width:980px){.app{grid-template-columns:1fr;padding:12px}}
-  .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
-  .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-  .title{margin:0;font-weight:700}
-  .controls{display:flex;gap:8px;align-items:center}
-  .btn{background:var(--accent);color:white;border:none;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700}
-  .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(46,139,87,0.12)}
-  .small{font-size:13px;color:var(--muted)}
-  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  @media(max-width:900px){.grid-3{grid-template-columns:1fr}}
-  .form-row{display:flex;gap:8px;flex-wrap:wrap}
-  input,select,textarea{padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);width:100%}
-  .list{display:flex;flex-direction:column;gap:8px}
-  .item{padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.04);display:flex;justify-content:space-between;align-items:center}
-  .muted-small{font-size:13px;color:var(--muted)}
-  .center{text-align:center}
-  .role-switch{display:flex;gap:8px;align-items:center}
-  .kbd{background:rgba(0,0,0,0.06);padding:4px 8px;border-radius:6px;font-weight:700}
-  canvas{max-width:100%}
-  /* modal */
-  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:80}
-  .modal{width:92%;max-width:420px;background:var(--card);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
-  .modal h3{margin:0 0 8px 0}
-  .error{color:#b00020;font-weight:700;margin-top:8px}
-  .small-muted{font-size:13px;color:var(--muted);margin-top:6px}
-</style>
-</head>
-<body>
-<div class="app" id="app">
-  <!-- Main column -->
-  <main>
-    <div class="card top">
-      <div>
-        <h1 class="title">DKUT Voting System</h1>
-        <div class="small">Connected Admin and Voter prototype (password protected)</div>
-      </div>
-      <div class="controls">
-        <div class="role-switch">
-          <label class="small" for="roleSelect">Role</label>
-          <select id="roleSelect" aria-label="Select role">
-            <option value="voter">Voter</option>
-            <option value="admin">Admin</option>
-          </select>
-        </div>
-        <button class="btn ghost" id="themeBtn">Toggle Theme</button>
-      </div>
-    </div>
-
-    <!-- Admin area -->
-    <section id="adminArea" class="card" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><strong>Admin Dashboard</strong><div class="small">Manage elections, candidates, voters</div></div>
-        <div style="display:flex;gap:8px">
-          <button class="btn" id="newElectionBtn">New Election</button>
-          <button class="btn ghost" id="changePassBtn">Change Admin Password</button>
-        </div>
-      </div>
-
-      <div style="margin-top:12px" class="grid-3">
-        <div class="card">
-          <div class="small">Active Elections</div>
-          <div style="font-weight:800;font-size:20px" id="statActive">0</div>
-        </div>
-        <div class="card">
-          <div class="small">Registered Voters</div>
-          <div style="font-weight:800;font-size:20px" id="statVoters">0</div>
-        </div>
-        <div class="card">
-          <div class="small">Total Votes</div>
-          <div style="font-weight:800;font-size:20px" id="statVotes">0</div>
-        </div>
-      </div>
-
-      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:320px" class="card">
-          <h4 style="margin:0 0 8px 0">Elections</h4>
-          <div id="electionListAdmin" class="list"></div>
-        </div>
-
-        <div style="width:360px" class="card">
-          <h4 style="margin:0 0 8px 0">Candidates</h4>
-          <div id="candidateListAdmin" class="list" style="max-height:260px;overflow:auto"></div>
-
-          <div style="margin-top:10px">
-            <input id="candName" placeholder="Candidate full name" />
-            <input id="candPos" placeholder="Position" style="margin-top:8px" />
-            <div style="display:flex;gap:8px;margin-top:8px">
-              <button class="btn" id="addCandBtn">Add Candidate</button>
-              <button class="btn ghost" id="clearCandBtn">Clear</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Voter area -->
-    <section id="voterArea" class="card" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><strong>Voter Portal</strong><div class="small">Participate in active elections</div></div>
-        <div class="small">Session <span id="sessionId" class="kbd"></span></div>
-      </div>
-
-      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:320px" class="card">
-          <h4 style="margin:0 0 8px 0">Active Elections</h4>
-          <div id="electionListVoter" class="list"></div>
-        </div>
-
-        <div style="width:360px" class="card">
-          <h4 style="margin:0 0 8px 0">Your Profile</h4>
-          <div id="voterProfile">
-            <div class="small muted-small">Not registered</div>
-            <input id="voterName" placeholder="Full name" style="margin-top:8px" />
-            <input id="voterReg" placeholder="Registration number" style="margin-top:8px" />
-            <div style="display:flex;gap:8px;margin-top:8px">
-              <button class="btn" id="registerBtn">Register</button>
-              <button class="btn ghost" id="logoutBtn">Logout</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="voteArea" style="margin-top:12px;display:none" class="card">
-        <h4 id="voteTitle" style="margin:0 0 8px 0">Vote</h4>
-        <div id="candidateGrid" class="list"></div>
-        <div id="voteNotice" class="small muted-small" style="margin-top:8px"></div>
-      </div>
-    </section>
-
-    <!-- Results area -->
-    <section id="resultsArea" class="card" style="margin-top:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><strong>Live Results</strong><div class="small">Updated across admin and voter views</div></div>
-        <div><button class="btn ghost" id="resetVotesBtn">Reset Votes</button></div>
-      </div>
-      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:320px">
-          <canvas id="resultsChart" width="400" height="220"></canvas>
-        </div>
-        <div style="width:320px">
-          <div id="resultsList"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Sidebar -->
-  <aside>
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <div style="font-weight:700" id="appUser">Guest</div>
-          <div class="small muted-small" id="appRole">Role: Voter</div>
-        </div>
-        <div class="small muted-small">DKUT</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><strong>Quick Actions</strong><div class="small muted-small">Admin and voter tools</div></div>
-      </div>
-      <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
-        <button class="btn" id="simulateBtn">Simulate 5 Votes</button>
-        <button class="btn ghost" id="seedBtn">Seed Demo Data</button>
-      </div>
-    </div>
-
-    <div class="card small muted-small">
-      <div><strong>Notes</strong></div>
-      <div style="margin-top:8px">This is a client-side prototype. For production, implement secure backend, authentication, and tamper-evident storage.</div>
-    </div>
-  </aside>
-</div>
-
-<!-- Password modal -->
-<div id="modalBackdrop" class="modal-backdrop" style="display:none;align-items:center;justify-content:center">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <h3 id="modalTitle">Admin Login</h3>
-    <div class="small-muted">Enter the admin password to continue</div>
-    <div style="margin-top:12px">
-      <input id="adminPasswordInput" type="password" placeholder="Admin password" />
-      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
-        <button class="btn ghost" id="modalCancel">Cancel</button>
-        <button class="btn" id="modalOk">Enter</button>
-      </div>
-      <div id="modalError" class="error" style="display:none"></div>
-    </div>
-  </div>
-</div>
-
-<!-- Change password modal -->
-<div id="changePassBackdrop" class="modal-backdrop" style="display:none;align-items:center;justify-content:center">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="changePassTitle">
-    <h3 id="changePassTitle">Change Admin Password</h3>
-    <div class="small-muted">Provide current password and new password</div>
-    <div style="margin-top:12px">
-      <input id="currentPass" type="password" placeholder="Current password" />
-      <input id="newPass" type="password" placeholder="New password" style="margin-top:8px" />
-      <input id="confirmPass" type="password" placeholder="Confirm new password" style="margin-top:8px" />
-      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
-        <button class="btn ghost" id="changeCancel">Cancel</button>
-        <button class="btn" id="changeOk">Change</button>
-      </div>
-      <div id="changeError" class="error" style="display:none"></div>
-    </div>
-  </div>
-</div>
-
-<!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-/* Simple connected app with admin password
-   - Default admin password: "admin"
-   - Stored in localStorage key 'dkut_admin_password'
-   - Role switch to admin triggers password modal
-*/
-
 // Storage key and helpers
 const STORAGE_KEY = 'dkut_state_v1';
 const ADMIN_PASS_KEY = 'dkut_admin_password';
@@ -293,7 +41,21 @@ function initChart(){
   chart = new Chart(ctx, {
     type:'bar',
     data:{ labels:[], datasets:[{ label:'Votes', data:[], backgroundColor:[] }] },
-    options:{ responsive:true, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true, ticks:{precision:0} } } }
+    options:{ 
+        responsive:true, 
+        plugins:{legend:{display:false}}, 
+        scales:{ 
+            y:{ 
+                beginAtZero:true, 
+                ticks:{precision:0, color:'#9aa29a'},
+                grid:{color:'rgba(255,255,255,0.05)'}
+            },
+            x:{
+                ticks:{color:'#9aa29a'},
+                grid:{color:'rgba(255,255,255,0.05)'}
+            }
+        } 
+    }
   });
 }
 
@@ -572,7 +334,8 @@ function renderResults(){
   const list = eid ? (state.candidates[eid] || []) : [];
   const labels = list.map(c=>c.name);
   const data = list.map(c=> (state.votes[eid] && state.votes[eid][c.id]) || 0 );
-  const colors = list.map((_,i)=>`rgba(46,139,87,${0.9 - i*0.08})`);
+  // Update Chart colors to match the bright green accent
+  const colors = list.map((_,i)=>`rgba(0,255,0,${0.9 - i*0.08})`);
   if(chart){ chart.data.labels = labels; chart.data.datasets[0].data = data; chart.data.datasets[0].backgroundColor = colors; chart.update(); }
   const rl = document.getElementById('resultsList'); rl.innerHTML = '';
   list.forEach((c,i)=>{ const div = document.createElement('div'); div.className='item'; div.style.marginBottom='6px'; div.innerHTML = `<div>${c.name}</div><div style="font-weight:800">${data[i]}</div>`; rl.appendChild(div); });
@@ -623,6 +386,3 @@ window.simulateVotes = simulateVotes;
 window.resetVotes = resetVotes;
 window.seedDemo = seedDemo;
 window.exportData = exportData;
-</script>
-</body>
-</html>
