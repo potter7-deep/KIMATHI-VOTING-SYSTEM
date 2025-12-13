@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Animated Login / Sign Up</title>
+  <title>Animated Login | Sign Up</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="dark-mode">
@@ -15,7 +15,7 @@
     <div class="toggle-section">
       <div class="toggle-inner" id="toggleInner">
         <h2 id="toggleTitle">Welcome Back!</h2>
-        <p id="toggleText">Log in with your personal info</p>
+        <p id="toggleText">Log in with your Registration Number</p>
         <button id="toggleBtn" type="button" onclick="toggleForm()">Sign Up</button>
       </div>
     </div>
@@ -23,11 +23,12 @@
     <div class="form-wrapper">
       <form id="loginForm" class="form-section" onsubmit="handleLogin(event)">
         <h2>Sign In</h2>
-        <label for="login-username">Username</label>
-        <input id="login-username" name="username" type="text" autocomplete="username" required />
+        <label for="login-reg">Registration Number</label>
+        <input id="login-reg" name="regno" type="text" pattern="[A-Za-z0-9-]{6,}" autocomplete="username" required />
         <label for="login-password">Password</label>
         <input id="login-password" name="password" type="password" autocomplete="current-password" required />
         <button type="submit">Login</button>
+        <div id="loginError" class="error" style="display:none;margin-top:12px;color:#ff6666"></div>
 
         <div class="form-footer">
           <span>Don't have an account?</span>
@@ -47,12 +48,23 @@
           <option>Computer Science</option>
           <option>Information Technology</option>
           <option>Business</option>
+          <option>Engineering</option>
+        </select>
+        <label for="year">Academic Year</label>
+        <select id="year" name="year" required>
+          <option value="">Select year</option>
+          <option value="1">1st Year</option>
+          <option value="2">2nd Year</option>
+          <option value="3">3rd Year</option>
+          <option value="4">4th Year</option>
+          <option value="5">5th Year</option>
         </select>
         <label for="email">Email</label>
         <input id="email" name="email" type="email" autocomplete="email" required />
         <label for="new-password">Password</label>
         <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
         <button type="submit">Register</button>
+        <div id="signupError" class="error" style="display:none;margin-top:12px;color:#ff6666"></div>
 
         <div class="form-footer">
           <span>Already have an account?</span>
@@ -62,5 +74,9 @@
     </div>
   </div>
 
+  <!-- Loader overlay used during login/signup transition -->
+  <div id="loginLoader" class="hidden" aria-hidden="true">
+    <div class="spinner" role="status" aria-label="Loading"></div>
+  </div>
   <script src="login.js"></script>
 </html>

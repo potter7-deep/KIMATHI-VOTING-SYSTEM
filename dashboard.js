@@ -33,6 +33,8 @@ function saveState(s){
 
 // In-memory state
 let state = loadState();
+// previous stats for animated counters
+const prevStats = { active: 0, voters: 0, votes: 0 };
 
 // Chart
 let chart = null;
@@ -59,6 +61,15 @@ function initChart(){
   });
 }
 
+// Simple number animation helper
+function animateNumber(el, start, end, duration=700){
+  if(!el) return; const range = end - start; const startTime = performance.now();
+  function step(now){ const t = Math.min(1, (now - startTime) / duration); const value = Math.round(start + range * t); el.textContent = value; if(t < 1) requestAnimationFrame(step); }
+  requestAnimationFrame(step);
+}
+
+function pulseElement(el){ if(!el) return; el.classList.add('pulse'); setTimeout(()=> el.classList.remove('pulse'), 900); }
+
 // UI refs
 const roleSelect = document.getElementById('roleSelect');
 const adminArea = document.getElementById('adminArea');
@@ -83,7 +94,15 @@ const changeOk = document.getElementById('changeOk');
 const changeCancel = document.getElementById('changeCancel');
 
 // Buttons and actions
-document.getElementById('themeBtn').addEventListener('click', ()=> document.body.classList.toggle('dark'));
+const themeBtn = document.getElementById('themeBtn');
+function updateThemeButton(){
+  // When body has 'dark' class we treat that as the bright green/light theme
+  const activeGreen = document.body.classList.contains('dark');
+  themeBtn.textContent = activeGreen ? 'Green Mode' : 'Classic Dark';
+}
+themeBtn.addEventListener('click', ()=>{ document.body.classList.toggle('dark'); updateThemeButton(); });
+// set initial label based on current class
+updateThemeButton();
 document.getElementById('newElectionBtn').addEventListener('click', openNewElection);
 document.getElementById('addCandBtn').addEventListener('click', addCandidateAdmin);
 document.getElementById('clearCandBtn').addEventListener('click', clearCandidatesAdmin);
@@ -253,10 +272,23 @@ function vote(eid, cid){
   if(!voter) return alert('Register first');
   const e = state.elections.find(x=>x.id===eid);
   if(!e || !e.active) return alert('Election not active');
-  if(state.voted[eid] && state.voted[eid] === voter.id) return alert('You already voted in this election (session-limited)');
+  // support both old session-limited format and new regno-array format
+  const votedForElection = state.voted && state.voted[eid];
+  if(Array.isArray(votedForElection)){
+    if(votedForElection.includes(voter.reg)) return alert('You already voted in this election');
+  } else if(votedForElection){
+    // older format where a single id was stored
+    if(votedForElection === voter.id) return alert('You already voted in this election (session-limited)');
+  }
   if(!confirm('Confirm your vote?')) return;
   state.votes[eid] = state.votes[eid] || {}; state.votes[eid][cid] = (state.votes[eid][cid]||0) + 1;
-  state.voted[eid] = voter.id; saveState(state); renderCandidateGrid(eid); renderAll(); alert('Vote recorded. Thank you.');
+  // normalize to array of registration numbers
+  if(!state.voted) state.voted = {};
+  if(!Array.isArray(state.voted[eid])){
+    if(state.voted[eid]) state.voted[eid] = [state.voted[eid]]; else state.voted[eid] = [];
+  }
+  state.voted[eid].push(voter.reg);
+  saveState(state); renderCandidateGrid(eid); renderAll(); alert('Vote recorded. Thank you.');
 }
 function viewCandidate(eid, cid){ const c = (state.candidates[eid]||[]).find(x=>x.id===cid); if(c) alert(`${c.name}\nPosition: ${c.pos}`); }
 
@@ -338,7 +370,28 @@ function renderResults(){
   const colors = list.map((_,i)=>`rgba(0,255,0,${0.9 - i*0.08})`);
   if(chart){ chart.data.labels = labels; chart.data.datasets[0].data = data; chart.data.datasets[0].backgroundColor = colors; chart.update(); }
   const rl = document.getElementById('resultsList'); rl.innerHTML = '';
-  list.forEach((c,i)=>{ const div = document.createElement('div'); div.className='item'; div.style.marginBottom='6px'; div.innerHTML = `<div>${c.name}</div><div style="font-weight:800">${data[i]}</div>`; rl.appendChild(div); });
+  list.forEach((c,i)=>{
+    const div = document.createElement('div');
+    div.className='item'; div.style.marginBottom='6px';
+    div.innerHTML = `<div>${c.name}</div><div style="font-weight:800">${data[i]}</div>`;
+    rl.appendChild(div);
+  });
+
+  // highlight leader
+  if(list.length>0){
+    const max = Math.max(...data);
+    const idx = data.indexOf(max);
+    const leaderName = labels[idx] || '-';
+    const leaderVotes = max || 0;
+    const leaderInfo = document.getElementById('leaderInfo');
+    if(leaderInfo){
+      document.getElementById('leaderName').textContent = leaderName;
+      document.getElementById('leaderVotes').textContent = leaderVotes + ' votes';
+      leaderInfo.style.display = ''; pulseElement(leaderInfo);
+    }
+  } else {
+    const leaderInfo = document.getElementById('leaderInfo'); if(leaderInfo) leaderInfo.style.display='none';
+  }
 }
 function updateStats(){
   const activeCount = state.elections.filter(e=>e.active).length;
@@ -347,6 +400,15 @@ function updateStats(){
   document.getElementById('statActive').textContent = activeCount;
   document.getElementById('statVoters').textContent = votersCount;
   document.getElementById('statVotes').textContent = totalVotes;
+  // animate hero counters
+  animateNumber(document.getElementById('statActiveHero'), prevStats.active, activeCount);
+  animateNumber(document.getElementById('statVotersHero'), prevStats.voters, votersCount);
+  animateNumber(document.getElementById('statVotesHero'), prevStats.votes, totalVotes);
+  // pulse hero when values change
+  if(activeCount !== prevStats.active) pulseElement(document.getElementById('statActiveHero'));
+  if(votersCount !== prevStats.voters) pulseElement(document.getElementById('statVotersHero'));
+  if(totalVotes !== prevStats.votes) pulseElement(document.getElementById('statVotesHero'));
+  prevStats.active = activeCount; prevStats.voters = votersCount; prevStats.votes = totalVotes;
 }
 function updateVoterUI(){
   const v = JSON.parse(sessionStorage.getItem('dkut_voter') || 'null');

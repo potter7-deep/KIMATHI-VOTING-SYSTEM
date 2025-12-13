@@ -11,17 +11,17 @@
     --accent-contrast: #000000;  /* Black text on bright green buttons */
   }
 
-  /* OPTIONAL: Classic Dark Mode (Black) if toggled */
+  /* Light / bright GREEN theme (activated by toggling .dark on body) */
   body.dark{
-    --bg:#0b0f0b;
-    --card:#0f1410;
-    --muted:#6b6f6b;
-    --accent:#00c27a;
-    --accent-2:#0f6b4a;
-    --text:#e6efe6;
-    --shadow:0 8px 30px rgba(0,0,0,0.6);
-    --border: rgba(255, 255, 255, 0.1);
-    --accent-contrast: #ffffff;
+    --bg:#eefdf2;               /* Very light green background */
+    --card:#ffffff;             /* White cards for contrast */
+    --muted:#2f6b3d;           /* Deep green for muted text */
+    --accent:#00c853;          /* Bright green accent */
+    --accent-2:#00a64b;        /* Slightly deeper accent */
+    --text:#072912;            /* Dark, legible text */
+    --shadow: 0 8px 30px rgba(0,200,0,0.06); /* soft green glow */
+    --border: rgba(3, 78, 44, 0.06);   /* subtle border */
+    --accent-contrast: #ffffff;  /* light text on accent */
   }
 
   *{box-sizing:border-box}
@@ -44,6 +44,23 @@
   
   .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .title{margin:0;font-weight:700}
+  /* Hero stat styling */
+  .stat-hero{ display:flex; gap:12px; align-items:center }
+  .stat-hero .card{ background: linear-gradient(180deg, rgba(0,255,0,0.06), rgba(0,255,0,0.02)); padding:12px 16px; border-radius:10px; min-width:120px; display:flex; flex-direction:column; align-items:flex-start }
+  .stat-hero .small{ color:rgba(255,255,255,0.85); margin-bottom:6px }
+  .stat-hero .count{ font-weight:900; font-size:20px }
+
+  /* Panel helpers for better responsive sizing */
+  .panel-main{ flex:1; min-width:260px }
+  .sidebar{ width:360px }
+
+  /* Leader highlight */
+  .leader-card{ display:flex; gap:12px; align-items:center; padding:12px; border-radius:10px; background:linear-gradient(90deg, rgba(0,255,0,0.04), rgba(0,255,0,0.02)); border:1px solid rgba(0,255,0,0.04) }
+  .leader-badge{ background:var(--accent); color:var(--accent-contrast); padding:8px 10px; border-radius:10px; font-weight:800 }
+
+  /* Subtle animation for updates */
+  .pulse{ animation: pulseGlow 900ms ease; }
+  @keyframes pulseGlow{ 0%{ box-shadow:0 0 0 rgba(0,255,0,0)} 50%{ box-shadow:0 6px 28px rgba(0,255,0,0.18)} 100%{ box-shadow:0 0 0 rgba(0,255,0,0)} }
   .controls{display:flex;gap:8px;align-items:center}
   
   .btn{
@@ -99,3 +116,39 @@
   .modal h3{margin:0 0 8px 0}
   .error{color:#ff6b6b;font-weight:700;margin-top:8px} /* Lighter red for visibility */
   .small-muted{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* ===== Responsive / Adaptive tweaks for dashboard ===== */
+@media (max-width:1100px){
+  .app{ grid-template-columns: 1fr 300px; gap:14px; }
+  .card{ padding:12px }
+}
+
+@media (max-width:900px){
+  /* Stack into single column */
+  .app{ grid-template-columns:1fr; padding:12px; gap:14px }
+  .stat-hero{ flex-direction:column; align-items:stretch }
+  .stat-hero .card{ width:100%; min-width:0 }
+  .top{ flex-direction:column; align-items:flex-start; gap:10px }
+  .controls{ width:100%; display:flex; justify-content:flex-start; flex-wrap:wrap }
+  aside{ order:2 }
+  main{ order:1 }
+  .item{ flex-direction:column; align-items:flex-start; gap:8px }
+  .item .btn{ width:100%; }
+  .role-switch{ width:100%; }
+  .vote-btn{ width:120px }
+  /* Panels become full-width on narrow screens */
+  .sidebar{ width:100% }
+  .panel-main{ min-width:0 }
+}
+
+@media (max-width:520px){
+  /* Mobile friendly tweaks */
+  body{ font-size:15px }
+  .btn{ padding:12px 14px; font-size:15px }
+  .card{ padding:12px }
+  .title{ font-size:1.1rem }
+  .small{ font-size:12px }
+  .kbd{ padding:6px 10px }
+  canvas{ height:auto !important; }
+  .item{ padding:12px }
+}

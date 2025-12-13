@@ -1,188 +1,269 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>DKUT Voting System — Admin + Voter (Password Protected)</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="dashboard.css">
-</head>
-<body>
-<div class="app" id="app">
-  <main>
-    <div class="card top">
-      <div>
-        <h1 class="title">DKUT Voting System</h1>
-        <div class="small">Connected Admin and Voter prototype (password protected)</div>
-      </div>
-      <div class="controls">
-        <div class="role-switch">
-          <label class="small" for="roleSelect">Role</label>
-          <select id="roleSelect" aria-label="Select role">
-            <option value="voter">Voter</option>
-            <option value="admin">Admin</option>
-          </select>
-        </div>
-        <button class="btn ghost" id="themeBtn">Toggle Theme</button>
-      </div>
-    </div>
+  <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DKUT Voting System — Admin + Voter (Password Protected)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- <style>
+    /* Loader styles */
+    #loader {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 2s ease, visibility 2s ease;
+    }
 
-    <section id="adminArea" class="card" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><strong>Admin Dashboard</strong><div class="small">Manage elections, candidates, voters</div></div>
-        <div style="display:flex;gap:8px">
-          <button class="btn" id="newElectionBtn">New Election</button>
-          <button class="btn ghost" id="changePassBtn">Change Admin Password</button>
-        </div>
-      </div>
+    .spinner {
+      width: 60px; height: 60px;
+      border: 6px solid #444;
+      border-top: 6px solid #00bfff;
+      border-radius: 50%;
+      animation: spin 2s linear infinite;
+    }
 
-      <div style="margin-top:12px" class="grid-3">
-        <div class="card">
-          <div class="small">Active Elections</div>
-          <div style="font-weight:800;font-size:20px" id="statActive">0</div>
-        </div>
-        <div class="card">
-          <div class="small">Registered Voters</div>
-          <div style="font-weight:800;font-size:20px" id="statVoters">0</div>
-        </div>
-        <div class="card">
-          <div class="small">Total Votes</div>
-          <div style="font-weight:800;font-size:20px" id="statVotes">0</div>
-        </div>
-      </div>
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
 
-      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:320px" class="card">
-          <h4 style="margin:0 0 8px 0">Elections</h4>
-          <div id="electionListAdmin" class="list"></div>
-        </div>
+    /* Hide loader when done */
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
 
-        <div style="width:360px" class="card">
-          <h4 style="margin:0 0 8px 0">Candidates</h4>
-          <div id="candidateListAdmin" class="list" style="max-height:260px;overflow:auto"></div>
+    /* Page content */
+    .content {
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+    .content.visible {
+      opacity: 1;
+    }
+  </style>
+  <script>
+    window.addEventListener("load", () => {
+      const loader = document.getElementById("loader");
+      const content = document.querySelector(".content");
 
-          <div style="margin-top:10px">
-            <input id="candName" placeholder="Candidate full name" />
-            <input id="candPos" placeholder="Position" style="margin-top:8px" />
-            <div style="display:flex;gap:8px;margin-top:8px">
-              <button class="btn" id="addCandBtn">Add Candidate</button>
-              <button class="btn ghost" id="clearCandBtn">Clear</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+      // Hide loader and show content
+      loader.classList.add("hidden");
+      content.classList.add("visible");
+    });
+  </script> -->
+  <link rel="stylesheet" href="dashboard.css">
+  </head>
+  <body>
 
-    <section id="voterArea" class="card" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><strong>Voter Portal</strong><div class="small">Participate in active elections</div></div>
-        <div class="small">Session <span id="sessionId" class="kbd"></span></div>
-      </div>
-
-      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:320px" class="card">
-          <h4 style="margin:0 0 8px 0">Active Elections</h4>
-          <div id="electionListVoter" class="list"></div>
-        </div>
-
-        <div style="width:360px" class="card">
-          <h4 style="margin:0 0 8px 0">Your Profile</h4>
-          <div id="voterProfile">
-            <div class="small muted-small">Not registered</div>
-            <input id="voterName" placeholder="Full name" style="margin-top:8px" />
-            <input id="voterReg" placeholder="Registration number" style="margin-top:8px" />
-            <div style="display:flex;gap:8px;margin-top:8px">
-              <button class="btn" id="registerBtn">Register</button>
-              <button class="btn ghost" id="logoutBtn">Logout</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="voteArea" style="margin-top:12px;display:none" class="card">
-        <h4 id="voteTitle" style="margin:0 0 8px 0">Vote</h4>
-        <div id="candidateGrid" class="list"></div>
-        <div id="voteNotice" class="small muted-small" style="margin-top:8px"></div>
-      </div>
-    </section>
-
-    <section id="resultsArea" class="card" style="margin-top:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><strong>Live Results</strong><div class="small">Updated across admin and voter views</div></div>
-        <div><button class="btn ghost" id="resetVotesBtn">Reset Votes</button></div>
-      </div>
-      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:320px">
-          <canvas id="resultsChart" width="400" height="220"></canvas>
-        </div>
-        <div style="width:320px">
-          <div id="resultsList"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <aside>
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center">
+  <!-- Loader -->
+  <div id="loader">
+    <div class="spinner"></div>
+  </div>
+  <div class="app" id="app">
+    <main>
+      <div class="card top">
         <div>
-          <div style="font-weight:700" id="appUser">Guest</div>
-          <div class="small muted-small" id="appRole">Role: Voter</div>
+            <h1 class="title">DKUT Voting System</h1>
+            <div class="small">Connected Admin and Voter prototype (password protected)</div>
+          </div>
+      
+        <!-- Hero stats: visually prominent counters -->
+        <div class="stat-hero">
+          <div class="card hero-card">
+            <div class="small">Active Elections</div>
+            <div class="count" id="statActiveHero">0</div>
+          </div>
+          <div class="card hero-card">
+            <div class="small">Registered Voters</div>
+            <div class="count" id="statVotersHero">0</div>
+          </div>
+          <div class="card hero-card">
+            <div class="small">Total Votes</div>
+            <div class="count" id="statVotesHero">0</div>
+          </div>
         </div>
-        <div class="small muted-small">DKUT</div>
+        <div class="controls">
+          <div class="role-switch">
+            <label class="small" for="roleSelect">Role</label>
+            <select id="roleSelect" aria-label="Select role">
+              <option value="voter">Voter</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button class="btn ghost" id="themeBtn">Toggle Theme</button>
+        </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><strong>Quick Actions</strong><div class="small muted-small">Admin and voter tools</div></div>
-      </div>
-      <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
-        <button class="btn" id="simulateBtn">Simulate 5 Votes</button>
-        <button class="btn ghost" id="seedBtn">Seed Demo Data</button>
-      </div>
-    </div>
+      <section id="adminArea" class="card" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Admin Dashboard</strong><div class="small">Manage elections, candidates, voters</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="newElectionBtn">New Election</button>
+            <button class="btn ghost" id="changePassBtn">Change Admin Password</button>
+          </div>
+        </div>
 
-    <div class="card small muted-small">
-      <div><strong>Notes</strong></div>
-      <div style="margin-top:8px">This is a client-side prototype. For production, implement secure backend, authentication, and tamper-evident storage.</div>
-    </div>
-  </aside>
-</div>
+        <div style="margin-top:12px" class="grid-3">
+          <div class="card">
+            <div class="small">Active Elections</div>
+            <div style="font-weight:800;font-size:20px" id="statActive">0</div>
+          </div>
+          <div class="card">
+            <div class="small">Registered Voters</div>
+            <div style="font-weight:800;font-size:20px" id="statVoters">0</div>
+          </div>
+          <div class="card">
+            <div class="small">Total Votes</div>
+            <div style="font-weight:800;font-size:20px" id="statVotes">0</div>
+          </div>
+        </div>
 
-<div id="modalBackdrop" class="modal-backdrop" style="display:none;align-items:center;justify-content:center">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <h3 id="modalTitle">Admin Login</h3>
-    <div class="small-muted">Enter the admin password to continue</div>
-    <div style="margin-top:12px">
-      <input id="adminPasswordInput" type="password" placeholder="Admin password" />
-      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
-        <button class="btn ghost" id="modalCancel">Cancel</button>
-        <button class="btn" id="modalOk">Enter</button>
+        <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+          <div class="card panel-main">
+            <h4 style="margin:0 0 8px 0">Elections</h4>
+            <div id="electionListAdmin" class="list"></div>
+          </div>
+
+          <div class="card sidebar">
+            <h4 style="margin:0 0 8px 0">Candidates</h4>
+            <div id="candidateListAdmin" class="list" style="max-height:260px;overflow:auto"></div>
+
+            <div style="margin-top:10px">
+              <input id="candName" placeholder="Candidate full name" />
+              <input id="candPos" placeholder="Position" style="margin-top:8px" />
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn" id="addCandBtn">Add Candidate</button>
+                <button class="btn ghost" id="clearCandBtn">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="voterArea" class="card" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Voter Portal</strong><div class="small">Participate in active elections</div></div>
+          <div class="small">Session <span id="sessionId" class="kbd"></span></div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+          <div class="card panel-main">
+            <h4 style="margin:0 0 8px 0">Active Elections</h4>
+            <div id="electionListVoter" class="list"></div>
+          </div>
+
+          <div class="card sidebar">
+            <h4 style="margin:0 0 8px 0">Your Profile</h4>
+            <div id="voterProfile">
+              <div class="small muted-small">Not registered</div>
+              <input id="voterName" placeholder="Full name" style="margin-top:8px" />
+              <input id="voterReg" placeholder="Registration number" style="margin-top:8px" />
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="btn" id="registerBtn">Register</button>
+                <button class="btn ghost" id="logoutBtn">Logout</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="voteArea" style="margin-top:12px;display:none" class="card">
+          <h4 id="voteTitle" style="margin:0 0 8px 0">Vote</h4>
+          <div id="candidateGrid" class="list"></div>
+          <div id="voteNotice" class="small muted-small" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <section id="resultsArea" class="card" style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Live Results</strong><div class="small">Updated across admin and voter views</div></div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div id="leaderInfo" class="leader-card" style="display:none">
+              <div class="leader-badge">Leader</div>
+              <div style="display:flex;flex-direction:column">
+                <div id="leaderName" style="font-weight:800">-</div>
+                <div id="leaderVotes" class="small muted-small">0 votes</div>
+              </div>
+            </div>
+            <div><button class="btn ghost" id="resetVotesBtn">Reset Votes</button></div>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+          <div class="card panel-main">
+            <canvas id="resultsChart" width="400" height="220"></canvas>
+          </div>
+          <div class="card sidebar">
+            <div id="resultsList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:700" id="appUser">Guest</div>
+            <div class="small muted-small" id="appRole">Role: Voter</div>
+          </div>
+          <div class="small muted-small">DKUT</div>
+        </div>
       </div>
-      <div id="modalError" class="error" style="display:none"></div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Quick Actions</strong><div class="small muted-small">Admin and voter tools</div></div>
+        </div>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+          <button class="btn" id="simulateBtn">Simulate 5 Votes</button>
+          <button class="btn ghost" id="seedBtn">Seed Demo Data</button>
+        </div>
+      </div>
+
+      <div class="card small muted-small">
+        <div><strong>Notes</strong></div>
+        <div style="margin-top:8px">This is a client-side prototype. For production, implement secure backend, authentication, and tamper-evident storage.</div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" style="display:none;align-items:center;justify-content:center">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Admin Login</h3>
+      <div class="small-muted">Enter the admin password to continue</div>
+      <div style="margin-top:12px">
+        <input id="adminPasswordInput" type="password" placeholder="Admin password" />
+        <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+          <button class="btn ghost" id="modalCancel">Cancel</button>
+          <button class="btn" id="modalOk">Enter</button>
+        </div>
+        <div id="modalError" class="error" style="display:none"></div>
+      </div>
     </div>
   </div>
-</div>
 
-<div id="changePassBackdrop" class="modal-backdrop" style="display:none;align-items:center;justify-content:center">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="changePassTitle">
-    <h3 id="changePassTitle">Change Admin Password</h3>
-    <div class="small-muted">Provide current password and new password</div>
-    <div style="margin-top:12px">
-      <input id="currentPass" type="password" placeholder="Current password" />
-      <input id="newPass" type="password" placeholder="New password" style="margin-top:8px" />
-      <input id="confirmPass" type="password" placeholder="Confirm new password" style="margin-top:8px" />
-      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
-        <button class="btn ghost" id="changeCancel">Cancel</button>
-        <button class="btn" id="changeOk">Change</button>
+  <div id="changePassBackdrop" class="modal-backdrop" style="display:none;align-items:center;justify-content:center">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="changePassTitle">
+      <h3 id="changePassTitle">Change Admin Password</h3>
+      <div class="small-muted">Provide current password and new password</div>
+      <div style="margin-top:12px">
+        <input id="currentPass" type="password" placeholder="Current password" />
+        <input id="newPass" type="password" placeholder="New password" style="margin-top:8px" />
+        <input id="confirmPass" type="password" placeholder="Confirm new password" style="margin-top:8px" />
+        <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+          <button class="btn ghost" id="changeCancel">Cancel</button>
+          <button class="btn" id="changeOk">Change</button>
+        </div>
+        <div id="changeError" class="error" style="display:none"></div>
       </div>
-      <div id="changeError" class="error" style="display:none"></div>
     </div>
   </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="dashboard.js"></script>
-</body>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="dashboard.js"></script>
+  </body>
 </html>
